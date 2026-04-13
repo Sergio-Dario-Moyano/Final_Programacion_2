@@ -1,0 +1,51 @@
+==========================================
+      REPORTE DE FLOTA - 2026-04-13
+==========================================
+Tipo de vehículo:         AUTO
+Marca y Modelo:           Toyota Corolla
+Patente:                  AE123FG
+Cantidad de Puertas:      4
+Estado Actual:            DISPONIBLE
+
+------------------------------------------
+Tipo de vehículo:         AUTO
+Marca y Modelo:           Volkswagen Gol Trend
+Patente:                  AD456HI
+Cantidad de Puertas:      5
+Estado Actual:            DISPONIBLE
+
+------------------------------------------
+Tipo de vehículo:         CAMIONETA
+Marca y Modelo:           Toyota Hilux
+Patente:                  AF789JK
+Cantidad de Puertas:      4
+Estado Actual:            EN_MANTENIMIENTO
+
+------------------------------------------
+Tipo de vehículo:         CAMIONETA
+Marca y Modelo:           Ford Ranger
+Patente:                  AE012LM
+Cantidad de Puertas:      4
+Estado Actual:            DISPONIBLE
+
+------------------------------------------
+Tipo de vehículo:         MOTO
+Marca y Modelo:           Honda CB300F
+Patente:                  A123BCD
+Estado Actual:            EN_MANTENIMIENTO
+
+------------------------------------------
+Tipo de vehículo:         AUTO
+Marca y Modelo:           Toyota Etios
+Patente:                  ABC333
+Cantidad de Puertas:      5
+Estado Actual:            EN_MANTENIMIENTO
+
+------------------------------------------
+Tipo de vehículo:         MOTO
+Marca y Modelo:           Kawasaki Tornado
+Patente:                  AA234BB
+Estado Actual:            ALQUILADO
+
+------------------------------------------
+Total de vehículos en el reporte: 7
