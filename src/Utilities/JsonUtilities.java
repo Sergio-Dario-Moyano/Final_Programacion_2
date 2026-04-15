@@ -10,6 +10,7 @@ package Utilities;
  */
 
 import Interfaces.IMapAbleJson;
+import Exceptions.PersistenciaException;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
@@ -22,7 +23,7 @@ public class JsonUtilities {
     private static final String CARPETA = "src/Files";
     private static final String ARCHIVO_JSON = CARPETA + File.separator + "vehiculos.json";
 
-    public static <T extends IMapAbleJson> void sobrescribirJSON(List<T> lista) throws Exception {
+    public static <T extends IMapAbleJson> void sobrescribirJSON(List<T> lista) throws PersistenciaException {
         File dir = new File(CARPETA);
         if (!dir.exists()) dir.mkdirs();
 
@@ -37,11 +38,11 @@ public class JsonUtilities {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(ARCHIVO_JSON, false))) {
             writer.write(json);
         } catch (IOException e) {
-            throw new Exception("Error al guardar JSON: " + e.getMessage(), e);
+            throw new PersistenciaException("Error al guardar el archivo JSON.", e);
         }
     }
 
-    public static List<Map<String, String>> leerMapasJSON() throws Exception {
+    public static List<Map<String, String>> leerMapasJSON() throws PersistenciaException {
         File archivo = new File(ARCHIVO_JSON);
         if (!archivo.exists()) return new ArrayList<>();
 
@@ -50,8 +51,8 @@ public class JsonUtilities {
             Type tipoLista = new TypeToken<List<Map<String, String>>>(){}.getType();
             List<Map<String, String>> lista = gson.fromJson(br, tipoLista);
             return lista != null ? lista : new ArrayList<>();
-        } catch (IOException e) {
-            throw new Exception("Error al leer JSON: " + e.getMessage(), e);
+        } catch (Exception e) {
+            throw new PersistenciaException("Error al leer el archivo JSON.", e);
         }
     }
 }

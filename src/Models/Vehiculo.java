@@ -20,9 +20,8 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class Vehiculo implements Comparable<Vehiculo>, Serializable, IMapAbleJson, ISerializableCsv {
+public abstract class Vehiculo implements Serializable, IMapAbleJson, ISerializableCsv {
     
-    // Usamos private para máxima seguridad, accediendo vía getters en las hijas
     private TiposDeVehiculo tipo; 
     private String marca;        
     private String modelo;       
@@ -33,7 +32,6 @@ public abstract class Vehiculo implements Comparable<Vehiculo>, Serializable, IM
     private LocalDate fechaAlquiler;
 
     public Vehiculo(TiposDeVehiculo tipo, String marca, String modelo, String patente, float kilometros, int cantidadDePuertas, EstadoVehiculo estadoVehiculo, LocalDate fechaAlquiler) {
-        // Centralizamos la inicialización en los setters para validar datos
         this.setTipo(tipo);
         this.setMarca(marca);
         this.setModelo(modelo);
@@ -44,7 +42,6 @@ public abstract class Vehiculo implements Comparable<Vehiculo>, Serializable, IM
         this.setFechaAlquiler(fechaAlquiler);
     }
 
-    // --- Getters y Setters ---
     public TiposDeVehiculo getTipo() { return tipo; }
     public void setTipo(TiposDeVehiculo tipo) { this.tipo = tipo; }
 
@@ -75,14 +72,9 @@ public abstract class Vehiculo implements Comparable<Vehiculo>, Serializable, IM
     public LocalDate getFechaAlquiler() { return fechaAlquiler; }
     public void setFechaAlquiler(LocalDate fechaAlquiler) { this.fechaAlquiler = fechaAlquiler; }
 
-    // --- Métodos de Persistencia ---
     public String toCSV() {
         return String.format(java.util.Locale.US, "%s,%s,%s,%s,%.2f,%d,%s,%s",
-            tipo.name(),
-            marca, modelo,
-            patente, kilometros,
-            cantidadDePuertas,
-            estadoVehiculo.name(),
+            tipo.name(), marca, modelo, patente, kilometros, cantidadDePuertas, estadoVehiculo.name(),
             (fechaAlquiler != null ? fechaAlquiler.toString() : "null")
         );
     }
@@ -100,16 +92,8 @@ public abstract class Vehiculo implements Comparable<Vehiculo>, Serializable, IM
         return map;
     }
 
-    // --- Métodos Abstractos ---
     public abstract String mostrarDetalles();
     public abstract float calcularCostoAlquiler(int dias);
-    public abstract String imprimirTicket(LocalDate fechaAlquiler); // Nombre corregido
-    
-    @Override
-    public int compareTo(Vehiculo otro) {
-        if (otro == null) return 1; 
-        return this.patente.compareToIgnoreCase(otro.patente); 
-    }
+    public abstract String imprimirTicket(LocalDate fechaAlquiler); 
 }
-
 

@@ -9,17 +9,20 @@ package Utilities;
  * @author sergio
  */
 
+import Exceptions.PersistenciaException;
 import Interfaces.ISerializableCsv;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
+
 
 public class CsvUtilities {
 
     private static final String CARPETA = "src/Files";
     private static final String ARCHIVO_CSV = CARPETA + File.separator + "vehiculos.csv";
 
-    public static <T extends ISerializableCsv> void sobrescribirCSV(List<T> lista) throws Exception {
+    
+    public static <T extends ISerializableCsv> void sobrescribirCSV(List<T> lista) throws PersistenciaException {
         File dir = new File(CARPETA);
         if (!dir.exists()) dir.mkdirs();
 
@@ -29,11 +32,12 @@ public class CsvUtilities {
                 bw.newLine();
             }
         } catch (IOException e) {
-            throw new Exception("Error al guardar CSV: " + e.getMessage(), e);
+            throw new PersistenciaException("Error al guardar el archivo CSV de vehículos.", e);
         }
     }
-
-    public static ArrayList<String> leerLineasCSV() throws Exception {
+   
+    
+    public static ArrayList<String> leerLineasCSV() throws PersistenciaException {
         ArrayList<String> lista = new ArrayList<>();
         File archivo = new File(ARCHIVO_CSV);
         
@@ -45,7 +49,7 @@ public class CsvUtilities {
                 if (!linea.trim().isEmpty()) lista.add(linea);
             }
         } catch (IOException e) {
-            throw new Exception("Error al leer CSV: " + e.getMessage(), e);
+            throw new PersistenciaException("Error al intentar leer el archivo CSV.", e);
         }
         
         return lista;

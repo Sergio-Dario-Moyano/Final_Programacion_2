@@ -1,78 +1,72 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Font?>
-<?import javafx.scene.control.ComboBox?>
 
-<AnchorPane id="AnchorPane" prefHeight="780.0" prefWidth="1159.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Controllers.MainViewController">
+<AnchorPane id="AnchorPane" prefHeight="738.0" prefWidth="1170.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Controllers.MainViewController">
    <children>
-      <Pane layoutX="14.0" prefHeight="844.0" prefWidth="1170.0">
+      <Pane prefHeight="734.0" prefWidth="1170.0">
          <children>
-            <Button layoutX="21.0" layoutY="708.0" mnemonicParsing="false" onAction="#agregar" prefHeight="35.0" prefWidth="132.0" text="Agregar Vehículo" />
-            <Button layoutX="165.0" layoutY="708.0" mnemonicParsing="false" onAction="#modificar" prefHeight="35.0" prefWidth="132.0" text="Modificar Vehículo" />
-            <Button layoutX="311.0" layoutY="708.0" mnemonicParsing="false" onAction="#eliminar" prefHeight="35.0" prefWidth="132.0" text="Eliminar Vehículo" />
-            <Button layoutX="165.0" layoutY="762.0" mnemonicParsing="false" onAction="#alquilar" prefHeight="35.0" prefWidth="132.0" text="Procesar Alquiler" />
-
-<!--            <Label layoutX="779.0" layoutY="36.0" text="Buscar (Patente/Marca):">
-               <font><Font size="14.0" /></font>
-            </Label>
-
-            <TextField fx:id="txtBuscador" layoutX="780.0" layoutY="76.0" prefHeight="35.0" prefWidth="271.0" promptText="Filtrar por patente..." />-->
+            <Button layoutX="226.0" layoutY="531.0" mnemonicParsing="false" onAction="#agregar" prefHeight="35.0" prefWidth="132.0" text="Agregar Vehículo" />
+            <Button layoutX="226.0" layoutY="580.0" mnemonicParsing="false" onAction="#modificar" prefHeight="35.0" prefWidth="132.0" text="Modificar Vehículo" />
+            <Button layoutX="226.0" layoutY="631.0" mnemonicParsing="false" onAction="#eliminar" prefHeight="35.0" prefWidth="132.0" text="Eliminar Vehículo" />
+            <Button layoutX="226.0" layoutY="687.0" mnemonicParsing="false" onAction="#alquilar" prefHeight="35.0" prefWidth="132.0" text="Procesar Alquiler" />
             
             <Label layoutX="779.0" layoutY="36.0" text="Filtrar por Categoría:">
                 <font><Font size="14.0" /></font>
             </Label>
 
-            <ComboBox fx:id="comboFiltroTipo" layoutX="780.0" layoutY="76.0" prefHeight="35.0" prefWidth="271.0" onAction="#filtrarPorTipo" promptText="Seleccione tipo..." />
+            <ComboBox fx:id="comboFiltroTipo" layoutX="780.0" layoutY="76.0" onAction="#filtrarPorTipo" prefHeight="35.0" prefWidth="271.0" promptText="Seleccione tipo..." />
             
             
-            <Label alignment="CENTER" layoutX="700.0" layoutY="655.0" prefHeight="17.0" prefWidth="400.0" text="GESTIÓN DE ARCHIVOS Y REPORTES" textFill="#eb0d0d">
+            <Label alignment="CENTER" layoutX="688.0" layoutY="493.0" prefHeight="17.0" prefWidth="400.0" text="GESTIÓN DE ARCHIVOS Y REPORTES" textFill="#eb0d0d">
                <font><Font name="System Bold" size="14.0" /></font>
             </Label>
             
 <!--            //CARGAR DATOS DESDE UN CSV-->
-            <Button layoutX="700.0" layoutY="681.0" mnemonicParsing="false" onAction="#cargarArchivos" prefHeight="30.0" prefWidth="120.0" text="Cargar CSV" />
+            <Button layoutX="817.0" layoutY="580.0" mnemonicParsing="false" onAction="#cargarArchivos" prefHeight="35.0" prefWidth="127.0" text="Cargar CSV" />
 <!--            //GUARDAR DATOS EN FORMATO CSV-->
-            <Button layoutX="840.0" layoutY="681.0" mnemonicParsing="false" onAction="#guardarArchivos" prefHeight="30.0" prefWidth="120.0" text="Guardar CSV" />
+            <Button layoutX="814.0" layoutY="531.0" mnemonicParsing="false" onAction="#guardarArchivos" prefHeight="35.0" prefWidth="127.0" text="Guardar CSV" />
 <!--            //GENETAR REPORTE TXT-->
-            <Button layoutX="980.0" layoutY="681.0" mnemonicParsing="false" onAction="#exportarReporteTXT" prefHeight="30.0" prefWidth="120.0" text="Reporte TXT" />
+            <Button layoutX="960.0" layoutY="632.0" mnemonicParsing="false" onAction="#exportarReporteTXT" prefHeight="35.0" prefWidth="120.0" text="Reporte TXT" />
             <!--//CARGAR DATOS DESDE UN TXT-->
-            <Button layoutX="700.0" layoutY="725.0" mnemonicParsing="false" onAction="#cargarDatosDesdeTXT" prefHeight="30.0" prefWidth="120.0" text="Recuperar TXT" />
+            <Button layoutX="960.0" layoutY="580.0" mnemonicParsing="false" onAction="#cargarDatosDesdeTXT" prefHeight="35.0" prefWidth="120.0" text="Cargar TXT" />
             <!--//GUARDAR DATOS EN FORMATO TXT-->
-            <Button layoutX="840.0" layoutY="725.0" mnemonicParsing="false" onAction="#guardarDatosEnTXT" prefHeight="30.0" prefWidth="120.0" text="Respaldar TXT" />
+            <Button layoutX="960.0" layoutY="531.0" mnemonicParsing="false" onAction="#guardarDatosEnTXT" prefHeight="35.0" prefWidth="120.0" text="Guardar TXT" />
+            <!--CARGAR DATOS .DAT-->
+            <Button layoutX="815.0" layoutY="632.0" mnemonicParsing="false" onAction="#cargarDatosDAT" prefHeight="35.0" prefWidth="127.0" text="Cargar DAT" />
+            <!--GUARDAR DATOS .DAT-->
+            <Button layoutX="680.0" layoutY="632.0" mnemonicParsing="false" onAction="#guardarDatosDAT" prefHeight="35.0" prefWidth="111.0" text="Backup DAT" />
             
             
-            
-            <Label alignment="CENTER" layoutX="700.0" layoutY="765.0" prefHeight="17.0" prefWidth="400.0" text="RESPALDOS ADICIONALES (JSON / DAT)" textFill="#0d66eb">
-               <font><Font name="System Bold" size="14.0" /></font>
-            </Label>
-            
-            <Button layoutX="700.0" layoutY="790.0" mnemonicParsing="false" onAction="#cargarDatosJSON" prefHeight="30.0" prefWidth="95.0" text="Cargar JSON" />
-            <Button layoutX="805.0" layoutY="790.0" mnemonicParsing="false" onAction="#guardarDatosJSON" prefHeight="30.0" prefWidth="95.0" text="Backup JSON" />
-            <Button layoutX="910.0" layoutY="790.0" mnemonicParsing="false" onAction="#cargarDatosDAT" prefHeight="30.0" prefWidth="95.0" text="Cargar DAT" />
-            <Button layoutX="1015.0" layoutY="790.0" mnemonicParsing="false" onAction="#guardarDatosDAT" prefHeight="30.0" prefWidth="95.0" text="Backup DAT" />
+            <Button layoutX="680.0" layoutY="580.0" mnemonicParsing="false" onAction="#cargarDatosJSON" prefHeight="35.0" prefWidth="111.0" text="Cargar JSON" />
+            <Button layoutX="680.0" layoutY="531.0" mnemonicParsing="false" onAction="#guardarDatosJSON" prefHeight="35.0" prefWidth="111.0" text="Guardar JSON" />
 
-
-            <TableView fx:id="tablaVehiculos" layoutX="1.0" layoutY="153.0" prefHeight="493.0" prefWidth="1150.0">
+            <TableView fx:id="tablaVehiculos" layoutY="153.0" prefHeight="312.0" prefWidth="1170.0">
               <columns>
-                <TableColumn fx:id="txtVehiculo" prefWidth="130.0" text="Tipo de Vehículo" />
-                <TableColumn fx:id="txtPatente" prefWidth="130.0" text="Patente" />
-                <TableColumn fx:id="txtMarca" prefWidth="150.0" text="Marca" />
-                <TableColumn fx:id="txtModelo" prefWidth="200.0" text="Modelo" />
-                <TableColumn fx:id="txtKilometrajeActual" prefWidth="150.0" text="Kilometraje" />
-                <TableColumn fx:id="txtCantidadDePuertas" prefWidth="150.0" text="Cant. Puertas" />
-                <TableColumn fx:id="txtEstado" prefWidth="230.0" text="Estado Actual" />
+                <TableColumn fx:id="txtVehiculo" prefWidth="154.66663873195648" text="Tipo de Vehículo" />
+                <TableColumn fx:id="txtPatente" prefWidth="159.99998474121094" text="Patente" />
+                <TableColumn fx:id="txtMarca" prefWidth="147.33331298828125" text="Marca" />
+                <TableColumn fx:id="txtModelo" prefWidth="167.33340454101562" text="Modelo" />
+                <TableColumn fx:id="txtKilometrajeActual" prefWidth="159.3333740234375" text="Kilometraje" />
+                <TableColumn fx:id="txtCantidadDePuertas" prefWidth="167.3333740234375" text="Cant. Puertas" />
+                <TableColumn fx:id="txtEstado" prefWidth="215.33331298828125" text="Estado Actual" />
               </columns>
             </TableView>
             <Label layoutX="21.0" layoutY="60.0" text="Gestion de alquiler de vehiculos">
                <font>
                   <Font size="45.0" />
+               </font>
+            </Label>
+            <Label alignment="CENTER" contentDisplay="CENTER" layoutX="226.0" layoutY="493.0" prefHeight="20.0" prefWidth="132.0" text="CRUD" textAlignment="CENTER" textFill="#dd0b0b">
+               <font>
+                  <Font name="System Bold" size="14.0" />
                </font>
             </Label>
          </children>

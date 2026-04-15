@@ -9,16 +9,11 @@ package Controllers;
  * @author sergio
  */
 
+//package Controllers;
+
 import Enums.*;
-//import static Enums.TiposDeVehiculo.AUTO;
-//import static Enums.TiposDeVehiculo.CAMIONETA;
-//import static Enums.TiposDeVehiculo.MOTO;
 import Models.*;
 import Gestor.AdministradorDeVehiculos;
-//import Utilities.CsvUtilities;
-//import Utilities.DatUtilities;
-//import Utilities.JsonUtilities;
-//import Utilities.TxtUtilities;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -36,8 +31,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.scene.control.ComboBox;
-
 
 public class MainViewController implements Initializable {
 
@@ -45,8 +38,7 @@ public class MainViewController implements Initializable {
     @FXML private TableColumn<Vehiculo, String> txtVehiculo, txtMarca, txtModelo, txtPatente, txtEstado;
     @FXML private TableColumn<Vehiculo, Float> txtKilometrajeActual;
     @FXML private TableColumn<Vehiculo, Integer> txtCantidadDePuertas;
-    @FXML private TextField txtBuscador;
-    @FXML private ComboBox<String> comboFiltroTipo; // Usamos String para que sea fácil manejar el "TODOS"
+    @FXML private ComboBox<String> comboFiltroTipo; 
 
     private AdministradorDeVehiculos administrador;
     private ObservableList<Vehiculo> masterData = FXCollections.observableArrayList();
@@ -55,13 +47,16 @@ public class MainViewController implements Initializable {
     public void initialize(URL url, ResourceBundle rb) {
         administrador = new AdministradorDeVehiculos();
         configurarColumnas();
-        // Cargamos las opciones en el ComboBox
         comboFiltroTipo.getItems().addAll("TODOS", "AUTO", "MOTO", "CAMIONETA");
-        comboFiltroTipo.setValue("TODOS"); // Opción por defecto
-        administrador.cargarCSV();
+        comboFiltroTipo.setValue("TODOS"); 
+        try {
+            administrador.cargarCSV();
+        } catch( Exceptions.PersistenciaException e ) {
+            mostrarAlerta("Aviso de Inicio", "No se encontró un archivo CSV previo o hubo un error al leerlo. Se iniciará con una lista vacía.");
+        }
+        
         administrador.listarTodo();
         refrescarVista();
-        
     }
 
     private void configurarColumnas() {
@@ -74,37 +69,25 @@ public class MainViewController implements Initializable {
         txtEstado.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getEstadoVehiculo().name()));
     }
 
-    @FXML 
-    private void agregar() { abrirVentana(null, "ViewFormulario"); }
+    @FXML private void agregar() { abrirVentana(null, "ViewFormulario"); }
 
-    @FXML 
-    private void modificar() {
+    @FXML private void modificar() {
         Vehiculo sel = tablaVehiculos.getSelectionModel().getSelectedItem();
         if (sel != null) abrirVentana(sel, "ViewFormulario");
         else mostrarAlerta("Selección requerida", "Por favor, seleccione un vehículo para editar.");
     }
-
+    
     
     @FXML 
     private void alquilar() {
         Vehiculo sel = tablaVehiculos.getSelectionModel().getSelectedItem();
         
         if (sel != null) {
-            try {
-                // 1. VALIDACIÓN CRÍTICA: ¿El vehículo está disponible?
-                if (sel.getEstadoVehiculo() == EstadoVehiculo.ALQUILADO) {
-                    throw new Exceptions.VehiculoAlquiladoException("Este vehículo ya se encuentra alquilado actualmente.");
-                }
-                if (sel.getEstadoVehiculo() == EstadoVehiculo.EN_MANTENIMIENTO) {
-                    throw new Exceptions.VehiculoAlquiladoException("Este vehículo se encuentra en mantenimiento y no puede ser alquilado.");
-                }
-
-                // 2. Si pasa las validaciones, abrimos la ventana normal
+            // Lógica directa y limpia, sin lanzar excepciones.
+            if (sel.getEstadoVehiculo() == EstadoVehiculo.ALQUILADO || sel.getEstadoVehiculo() == EstadoVehiculo.EN_MANTENIMIENTO) {
+                mostrarAlerta("Operación Denegada", "Este vehículo no se encuentra disponible para ser alquilado en este momento.");
+            } else {
                 abrirVentana(sel, "ViewEstadoVehiculo");
-                
-            } catch (Exceptions.VehiculoAlquiladoException e) {
-                // 3. Si atrapamos el error, mostramos la alerta y bloqueamos la acción
-                mostrarAlerta("Operación Denegada", e.getMessage());
             }
         } else {
             mostrarAlerta("Selección requerida", "Seleccione un vehículo para procesar el alquiler.");
@@ -112,17 +95,13 @@ public class MainViewController implements Initializable {
     }
     
 
-    @FXML 
-    private void eliminar() {
+    @FXML private void eliminar() {
         Vehiculo sel = tablaVehiculos.getSelectionModel().getSelectedItem();
         if (sel != null) {
-            
-            // VALIDACIÓN: No borrar autos alquilados
             if (sel.getEstadoVehiculo() == EstadoVehiculo.ALQUILADO) {
                 mostrarAlerta("Operación Denegada", "No se puede eliminar un vehículo que se encuentra alquilado actualmente.");
-                return; // Cortamos la ejecución aquí
+                return;
             }
-
             Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION, "¿Está seguro de eliminar el vehículo con patente " + sel.getPatente() + "?", ButtonType.YES, ButtonType.NO);
             confirmacion.showAndWait();
             if (confirmacion.getResult() == ButtonType.YES) {
@@ -134,42 +113,17 @@ public class MainViewController implements Initializable {
         }
     }
     
-
-    @FXML 
-    private void cargarArchivos() {
-        try { 
-            administrador.cargarCSV(); 
-            refrescarVista(); 
-            mostrarAlerta("Éxito", "Los datos han sido recargados desde el archivo.");
-        } catch (Exception e) { mostrarAlerta("Error", "No se pudo cargar el archivo: " + e.getMessage()); }
-    }
-
-    @FXML 
-    private void guardarArchivos() { 
-        if (administrador != null) {
-            administrador.guardarCSV();
-            mostrarAlerta("Guardado", "Se guardó la lista actual en el archivo CSV.");
-        }
-    }
-    
     @FXML 
     private void exportarReporteTXT() { 
         try {
-            // 1. Obtenemos exactamente los vehículos que se ven en la tabla ahora mismo
             List<Vehiculo> listaActualEnPantalla = tablaVehiculos.getItems();
-            
-            // 2. Generamos el nombre del reporte
             String nombreReporte = "Reporte_Flota_" + System.currentTimeMillis() + ".txt";
-            
-            // 3. Le pasamos AMBOS parámetros al administrador (¡Esto soluciona el error!)
             administrador.exportarReporteTXT(nombreReporte, listaActualEnPantalla);
-            
             mostrarAlerta("Exportación", "Reporte generado con éxito. Revise la carpeta src/Files/");
-        } catch (Exception e) { 
-            mostrarAlerta("Error", "Error al exportar: " + e.getMessage()); 
+        } catch (Exceptions.PersistenciaException e) { 
+            mostrarAlerta("Error de Exportación", e.getMessage()); 
         }
     }
-
 
     private void abrirVentana(Vehiculo v, String name) {
         try {
@@ -205,7 +159,6 @@ public class MainViewController implements Initializable {
         }
     }
 
-
     private void mostrarAlerta(String titulo, String contenido) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle(titulo);
@@ -215,38 +168,34 @@ public class MainViewController implements Initializable {
     }
     
     
-    // Este método es el que LLAMA el ComboBox según el FXML
-    @FXML
-    private void filtrarPorTipo(ActionEvent event) {
+    
+  
+    
+    @FXML private void filtrarPorTipo(ActionEvent event) {
         String seleccion = comboFiltroTipo.getValue();
-
         if (seleccion == null || seleccion.equals("TODOS")) {
             actualizarTabla(administrador.listarTodo());
-//            administrador.cargarCSV();
         } else {
-            // Convertimos el String seleccionado al Enum TiposDeVehiculo
             TiposDeVehiculo tipoEnum = TiposDeVehiculo.valueOf(seleccion);
-            // Filtramos usando el método que ya tienes en el gestor
             actualizarTabla(administrador.buscarPorTipos(tipoEnum, EstadoVehiculo.TODOS));
         }
     }
 
-    // Función auxiliar para refrescar la vista de la tabla
     private void actualizarTabla(List<Vehiculo> lista) {
         ObservableList<Vehiculo> data = FXCollections.observableArrayList(lista);
         tablaVehiculos.setItems(data);
         tablaVehiculos.refresh();
     }
-    
 
-     @FXML
+    
+    @FXML
     private void cargarDatosDesdeTXT() {
         try {
             administrador.cargarDatosDesdeTXT();
             refrescarVista();
             mostrarAlerta("Éxito", "Los datos han sido recuperados desde el archivo TXT.");
-        } catch (Exception e) {
-            mostrarAlerta("Error", "No se pudo cargar el archivo TXT: " + e.getMessage());
+        } catch (Exceptions.PersistenciaException e) {
+            mostrarAlerta("Error de Archivo", e.getMessage());
         }
     }
 
@@ -255,34 +204,13 @@ public class MainViewController implements Initializable {
         try {
             administrador.guardarDatosEnTXT();
             mostrarAlerta("Guardado", "Se guardó la base de datos en formato TXT.");
-        } catch (Exception e) {
-            mostrarAlerta("Error", "No se pudo guardar el archivo TXT: " + e.getMessage());
+        } catch (Exceptions.PersistenciaException e) {
+            mostrarAlerta("Error de Archivo", e.getMessage());
         }
     }
     
-    @FXML
-    private void cargarDatosJSON() {
-        try {
-            administrador.cargarDatosDesdeJSON();
-            refrescarVista();
-            mostrarAlerta("Éxito", "Datos recuperados desde JSON.");
-        } catch (Exception e) {
-            mostrarAlerta("Error", "No se pudo cargar JSON: " + e.getMessage());
-        }
-    }
 
-    @FXML
-    private void guardarDatosJSON() {
-        try {
-            administrador.guardarDatosEnJSON();
-            mostrarAlerta("Éxito", "Respaldo JSON creado correctamente.");
-        } catch (Exception e) {
-            mostrarAlerta("Error", "No se pudo guardar JSON.");
-        }
-    }
-
-    @FXML
-    private void cargarDatosDAT() {
+    @FXML private void cargarDatosDAT() {
         try {
             administrador.cargarDatosDesdeDAT();
             refrescarVista();
@@ -292,8 +220,7 @@ public class MainViewController implements Initializable {
         }
     }
 
-    @FXML
-    private void guardarDatosDAT() {
+    @FXML private void guardarDatosDAT() {
         try {
             administrador.guardarDatosEnDAT();
             mostrarAlerta("Éxito", "Respaldo binario (.dat) creado correctamente.");
@@ -302,5 +229,59 @@ public class MainViewController implements Initializable {
         }
     }
     
- 
+    
+    
+    //codigo para el csv
+        
+    
+    @FXML
+    private void cargarArchivos() {
+        try {
+            // 1. Intentamos la carga masiva desde el CSV
+            administrador.cargarCSV();
+
+            // 2. Actualizamos la tabla 
+            refrescarVista();
+
+            mostrarAlerta("Éxito", "Los datos han sido cargados correctamente desde el archivo CSV.");
+        } catch (Exceptions.PersistenciaException e) {
+            // Si CsvUtilities lanza un error, lo atrapamos aquí
+            mostrarAlerta("Error de Carga", e.getMessage());
+        }
+    }
+
+    @FXML
+    private void guardarArchivos() {
+        try {
+            // Intentamos sobrescribir el archivo con la lista actual de memoria
+            administrador.guardarCSV();
+
+            mostrarAlerta("Guardado Exitoso", "Se han persistido todos los cambios en el archivo vehiculos.csv.");
+        } catch (Exceptions.PersistenciaException e) {
+            // Si el archivo está bloqueado o no existe la ruta, se muestra este error
+            mostrarAlerta("Error de Guardado", e.getMessage());
+        }
+    }
+    
+    
+    @FXML
+    private void cargarDatosJSON() {
+        try {
+            administrador.cargarDatosJSON();
+            refrescarVista();
+            mostrarAlerta("Éxito", "Datos recuperados correctamente desde el respaldo JSON.");
+        } catch (Exceptions.PersistenciaException e) {
+            mostrarAlerta("Error al cargar JSON", e.getMessage());
+        }
+    }
+
+    @FXML
+    private void guardarDatosJSON() {
+        try {
+            administrador.guardarDatosJSON();
+            mostrarAlerta("Respaldo Creado", "Se guardó la base de datos en formato JSON exitosamente.");
+        } catch (Exceptions.PersistenciaException e) {
+            mostrarAlerta("Error al guardar JSON", e.getMessage());
+        }
+    }
 }

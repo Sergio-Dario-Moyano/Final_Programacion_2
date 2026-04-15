@@ -12,21 +12,18 @@ package Gestor;
 import Enums.EstadoVehiculo;
 import Enums.TiposDeVehiculo;
 import Exceptions.PatenteRepetidaException;
-//import Exceptions.PatenteRepetidaException;
 import Interfaces.CRUD;
 import Models.Auto;
 import Models.Camioneta;
 import Models.Moto;
 import Models.Vehiculo;
 import Utilities.CsvUtilities;
-import Utilities.DatUtilities;
-import Utilities.JsonUtilities;
 import Utilities.TxtUtilities;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 
-//public class AdministradorDeVehiculos implements CRUD<Vehiculo>, Iterable<Vehiculo> {
     public class AdministradorDeVehiculos implements CRUD<Vehiculo>{
     
     private Vehiculo[] vehiculos;
@@ -92,6 +89,9 @@ import java.util.List;
         return false;
     }
 
+    
+
+    
     @Override
     public List<Vehiculo> buscarPorTipos(TiposDeVehiculo tipoVehiculo, EstadoVehiculo estado) {
         List<Vehiculo> filtrados = new ArrayList<>();
@@ -127,63 +127,17 @@ import java.util.List;
 
     // --- ************ ARCHIVOS *********** ---
     
-    //***************** MANEJO DE CSV ************
-   
-    public void guardarCSV() {
-        try {
-            CsvUtilities.sobrescribirCSV(listarTodo());
-            System.out.println("Cambios guardados en CSV.");
-        } catch (Exception e) {
-            System.err.println("Error al escribir el archivo: " + e.getMessage());
-        }
+    public void guardarCSV() throws Exceptions.PersistenciaException {
+        CsvUtilities.sobrescribirCSV(listarTodo());
     }
   
-    public void cargarCSV() {
-        try {
-            List<String> lineas = CsvUtilities.leerLineasCSV();
-            this.vehiculos = new Vehiculo[CAPACIDAD_INICIAL];
-            this.cantidadActual = 0;
-            
-            for(String linea : lineas) {
-                String[] parts = linea.split(",");
-                String tipo = parts[0].toUpperCase().trim();
-                Vehiculo v = null;
-
-                if (tipo.equals("AUTO")) v = Auto.fromCSV(linea);
-                else if (tipo.equals("MOTO")) v = Moto.fromCSV(linea);
-                else if (tipo.equals("CAMIONETA")) v = Camioneta.fromCSV(linea);
-
-                if (v != null) agregar(v);
-            }
-        } catch (Exception e) {
-            System.err.println("Error al procesar el archivo CSV: " + e.getMessage());
-        }
-    }
-    
-    //***************** MANEJO DE TXT ************
-   
-    public void guardarDatosEnTXT() throws Exception {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < cantidadActual; i++) {
-            // Guardamos usando el formato toCSV() para que sea fácil de recuperar luego
-            sb.append(vehiculos[i].toCSV()).append("\n"); 
-        }
-        // Lo guardamos en un archivo dedicado a datos, sobrescribiendo (false)
-        Utilities.TxtUtilities.guardarTexto("base_datos_vehiculos.txt", sb.toString(), false);
-    }
-
- 
-    public void cargarDatosDesdeTXT() throws Exception {
-        List<String> lineas = Utilities.TxtUtilities.leerTexto("base_datos_vehiculos.txt");
-        
-        // Limpiamos la memoria actual para cargar lo del archivo
+    public void cargarCSV() throws Exceptions.PersistenciaException {
+        List<String> lineas = CsvUtilities.leerLineasCSV();
         this.vehiculos = new Vehiculo[CAPACIDAD_INICIAL];
         this.cantidadActual = 0;
         
-        for (String linea : lineas) {
+        for(String linea : lineas) {
             String[] parts = linea.split(",");
-            if (parts.length < 7) continue; // Evita líneas en blanco o corruptas
-            
             String tipo = parts[0].toUpperCase().trim();
             Vehiculo v = null;
 
@@ -192,17 +146,50 @@ import java.util.List;
             else if (tipo.equals("CAMIONETA")) v = Camioneta.fromCSV(linea);
 
             if (v != null) {
-                try { 
-                    agregar(v); 
-                } catch (Exceptions.PatenteRepetidaException e) { 
-                    // Si ya existe, lo ignoramos para no romper el ciclo
-                }
+                try { agregar(v); } catch (PatenteRepetidaException ignored) {}
             }
         }
     }
     
- 
-     public void exportarReporteTXT(String nombreArchivo, List<Vehiculo> listaFiltrada) throws Exception {
+    public void guardarDatosEnTXT() throws Exceptions.PersistenciaException {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < cantidadActual; i++) {
+            sb.append(vehiculos[i].toCSV()).append("\n"); 
+        }
+        try {
+            Utilities.TxtUtilities.guardarTexto("base_datos_vehiculos.txt", sb.toString(), false);
+        } catch (IOException e) {
+            throw new Exceptions.PersistenciaException("Fallo la escritura del archivo TXT.", e);
+        }
+    }
+
+    public void cargarDatosDesdeTXT() throws Exceptions.PersistenciaException {
+        try {
+            List<String> lineas = Utilities.TxtUtilities.leerTexto("base_datos_vehiculos.txt");
+            this.vehiculos = new Vehiculo[CAPACIDAD_INICIAL];
+            this.cantidadActual = 0;
+            
+            for (String linea : lineas) {
+                String[] parts = linea.split(",");
+                if (parts.length < 7) continue; 
+                
+                String tipo = parts[0].toUpperCase().trim();
+                Vehiculo v = null;
+
+                if (tipo.equals("AUTO")) v = Auto.fromCSV(linea);
+                else if (tipo.equals("MOTO")) v = Moto.fromCSV(linea);
+                else if (tipo.equals("CAMIONETA")) v = Camioneta.fromCSV(linea);
+
+                if (v != null) {
+                    try { agregar(v); } catch (Exceptions.PatenteRepetidaException ignored) {}
+                }
+            }
+        } catch (IOException e) {
+            throw new Exceptions.PersistenciaException("Fallo la lectura del archivo TXT.", e);
+        }
+    }
+    
+    public void exportarReporteTXT(String nombreArchivo, List<Vehiculo> listaFiltrada) throws Exceptions.PersistenciaException {
         StringBuilder sb = new StringBuilder();
         sb.append("==========================================\n");
         sb.append("      REPORTE DE FLOTA - ").append(java.time.LocalDate.now()).append("\n");
@@ -218,77 +205,73 @@ import java.util.List;
         }
         sb.append("Total de vehículos en el reporte: ").append(listaFiltrada.size()).append("\n");
 
-        // Llamamos a tu clase utilitaria pasándole: Nombre, Texto y 'false' (para crear archivo nuevo)
-        TxtUtilities.guardarTexto(nombreArchivo, sb.toString(), false); 
-    }
-    
-   
-    public void cargarDatosJSON() {
         try {
-            List<java.util.Map<String, String>> datos = JsonUtilities.leerMapasJSON();
-            for (java.util.Map<String, String> map : datos) {
-                TiposDeVehiculo tipo = TiposDeVehiculo.valueOf(map.get("tipo"));
-                Vehiculo v = null;
-                switch (tipo) {
-                    case AUTO: v = Auto.fromMap(map); break;
-                    case MOTO: v = Moto.fromMap(map); break;
-                    case CAMIONETA: v = Camioneta.fromMap(map); break;
-                }
-                
-                if (v != null) {
-                    if (leer(v.getPatente()) != null) modificar(v.getPatente(), v);
-                    else agregar(v);
-                }
-            }
-        } catch (Exception e) {
-             System.err.println("Error al procesar el archivo JSON: " + e.getMessage());
+            TxtUtilities.guardarTexto(nombreArchivo, sb.toString(), false); 
+        } catch (IOException e) {
+            throw new Exceptions.PersistenciaException("No se pudo exportar el reporte TXT.", e);
         }
     }
     
-    //***************** MANEJO DE JSON ************
     
-   
-    public void guardarDatosEnJSON() throws Exception {
-        JsonUtilities.sobrescribirJSON(listarTodo());
+    //***************** MANEJO DE .DAT ************
+    
+    public void guardarDatosEnDAT() throws Exceptions.PersistenciaException {
+        try {
+            Utilities.DatUtilities.guardarObjetos("respaldo_vehiculos.dat", listarTodo());
+        } catch (Exception e) {
+            throw new Exceptions.PersistenciaException("Error al intentar guardar el respaldo binario (.dat).", e);
+        }
     }
 
-   
-    public void cargarDatosDesdeJSON() throws Exception {
-        List<java.util.Map<String, String>> datos = JsonUtilities.leerMapasJSON();
+    @SuppressWarnings("unchecked")
+    public void cargarDatosDesdeDAT() throws Exceptions.PersistenciaException {
+        try {
+            Object objeto = Utilities.DatUtilities.cargarObjetos("respaldo_vehiculos.dat");
+            if (objeto instanceof java.util.List) {
+                java.util.List<Vehiculo> listaRecuperada = (java.util.List<Vehiculo>) objeto;
+                
+                this.vehiculos = new Vehiculo[CAPACIDAD_INICIAL];
+                this.cantidadActual = 0;
+                
+                for (Vehiculo v : listaRecuperada) {
+                    try { 
+                        agregar(v); 
+                    } catch (Exceptions.PatenteRepetidaException ignored) {
+                        // Ignoramos si la patente ya existe al cargar el backup
+                    }
+                }
+            }
+        } catch (Exception e) {
+            throw new Exceptions.PersistenciaException("Error al intentar recuperar el respaldo binario (.dat).", e);
+        }
+    }
+    
+    
+    //***************** MANEJO DE JSON ************
+    
+    public void guardarDatosJSON() throws Exceptions.PersistenciaException {
+        Utilities.JsonUtilities.sobrescribirJSON(listarTodo());
+    }
+
+    public void cargarDatosJSON() throws Exceptions.PersistenciaException {
+        List<java.util.Map<String, String>> datos = Utilities.JsonUtilities.leerMapasJSON();
         this.vehiculos = new Vehiculo[CAPACIDAD_INICIAL];
         this.cantidadActual = 0;
 
         for (java.util.Map<String, String> map : datos) {
-            TiposDeVehiculo tipo = TiposDeVehiculo.valueOf(map.get("tipo"));
+            Enums.TiposDeVehiculo tipo = Enums.TiposDeVehiculo.valueOf(map.get("tipo"));
             Vehiculo v = null;
-            if (tipo == TiposDeVehiculo.AUTO) v = Auto.fromMap(map);
-            else if (tipo == TiposDeVehiculo.MOTO) v = Moto.fromMap(map);
-            else if (tipo == TiposDeVehiculo.CAMIONETA) v = Camioneta.fromMap(map);
+            if (tipo == Enums.TiposDeVehiculo.AUTO) v = Auto.fromMap(map);
+            else if (tipo == Enums.TiposDeVehiculo.MOTO) v = Moto.fromMap(map);
+            else if (tipo == Enums.TiposDeVehiculo.CAMIONETA) v = Camioneta.fromMap(map);
             
-            if (v != null) agregar(v);
-        }
-    }
-
-    //***************** MANEJO DE .DAT ************
-    
-    
-   
-    public void guardarDatosEnDAT() throws Exception {
-        // Serializamos la lista completa como un solo objeto
-        DatUtilities.guardarObjetos("respaldo_vehiculos.dat", listarTodo());
-    }
-
-
-    @SuppressWarnings("unchecked")
-    public void cargarDatosDesdeDAT() throws Exception {
-        Object objeto = DatUtilities.cargarObjetos("respaldo_vehiculos.dat");
-        if (objeto instanceof List) {
-            List<Vehiculo> listaRecuperada = (List<Vehiculo>) objeto;
-            this.vehiculos = new Vehiculo[CAPACIDAD_INICIAL];
-            this.cantidadActual = 0;
-            for (Vehiculo v : listaRecuperada) {
-                agregar(v);
+            if (v != null) {
+                try { 
+                    agregar(v); 
+                } catch (Exceptions.PatenteRepetidaException ignored) {
+                    // Si ya existe al cargar, lo omitimos
+                }
             }
         }
-    }  
-}
+    }
+}    

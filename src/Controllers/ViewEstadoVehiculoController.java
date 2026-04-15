@@ -9,6 +9,8 @@ package Controllers;
  * @author sergio
  */
 
+//package Controllers;
+
 import Models.Vehiculo;
 import Enums.EstadoVehiculo;
 import java.net.URL;
@@ -75,8 +77,6 @@ public class ViewEstadoVehiculoController implements Initializable {
             }
         }
     }
-
-    public Vehiculo getVehiculo() { return v; }
 
     @FXML 
     void cancelar(ActionEvent event) { cerrar(); }

@@ -28,7 +28,7 @@ import javafx.scene.control.TextFormatter;
 
 public class ViewFormularioController implements Initializable {
 
-    @FXML private Button btnGuardar, btnCancelar;
+    @FXML private Button btnCancelar;
     @FXML private ComboBox<TiposDeVehiculo> comboTipoVehiculo;
     @FXML private ComboBox<EstadoVehiculo> comboEstado;
     @FXML private TextField txtFormMarca, txtFormModelo, txtFormPatente, txtFormKilometraje, txtFormPuertas;
@@ -39,12 +39,18 @@ public class ViewFormularioController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        comboTipoVehiculo.getItems().addAll(TiposDeVehiculo.AUTO, TiposDeVehiculo.CAMIONETA, TiposDeVehiculo.MOTO);
-        comboEstado.setItems(FXCollections.observableArrayList(EstadoVehiculo.values()));
         
-        // --- NUEVA LÓGICA: Listener para bloquear "Puertas" si es Moto ---
+        comboTipoVehiculo.getItems().addAll(TiposDeVehiculo.AUTO, TiposDeVehiculo.CAMIONETA, TiposDeVehiculo.MOTO);
+
+
+        comboEstado.getItems().clear();
+        comboEstado.getItems().addAll(
+        EstadoVehiculo.DISPONIBLE, 
+        EstadoVehiculo.ALQUILADO, 
+        EstadoVehiculo.EN_MANTENIMIENTO
+        );
+        
         comboTipoVehiculo.valueProperty().addListener((observable, oldValue, newValue) -> {
-            // Solo aplicamos este cambio dinámico si estamos agregando un vehículo NUEVO
             if (newValue != null && patenteOriginal == null) {
                 if (newValue == TiposDeVehiculo.MOTO) {
                     txtFormPuertas.setText("0");
@@ -55,7 +61,6 @@ public class ViewFormularioController implements Initializable {
                 }
             }
             
-            // ---> AQUÍ ESTÁ EL NUEVO CÓDIGO (FORMATEADOR DE MAYÚSCULAS) <---
             txtFormPatente.setTextFormatter(new TextFormatter<>((change) -> {
                 change.setText(change.getText().toUpperCase());
                 return change;
@@ -68,12 +73,10 @@ public class ViewFormularioController implements Initializable {
 
     public void setAdministrador(AdministradorDeVehiculos administrador) { this.administrador = administrador; }
     public void setPatenteOriginal(String patente) { this.patenteOriginal = patente; }
-    public Vehiculo getVehiculo() { return this.v; }
 
     public void setVehiculo(Vehiculo v) {
         this.v = v;
         if (v != null) {
-            // CARGA DE DATOS PARA EDICIÓN
             comboTipoVehiculo.setValue(v.getTipo());
             txtFormMarca.setText(v.getMarca());
             txtFormModelo.setText(v.getModelo());
@@ -82,12 +85,11 @@ public class ViewFormularioController implements Initializable {
             txtFormPuertas.setText(String.valueOf(v.getCantidadDePuertas()));
             comboEstado.setValue(v.getEstadoVehiculo());
 
-            // BLOQUEO ESTRICTO (Para modificaciones)
             comboTipoVehiculo.setDisable(true); 
             txtFormMarca.setDisable(true);      
             txtFormModelo.setDisable(true);     
             txtFormPatente.setDisable(true);    
-            txtFormPuertas.setDisable(true); // Las puertas SIEMPRE se bloquean al editar, sea el vehículo que sea.
+            txtFormPuertas.setDisable(true); 
             
             txtFormKilometraje.setDisable(false);
             txtFormKilometraje.requestFocus(); 
@@ -95,29 +97,25 @@ public class ViewFormularioController implements Initializable {
         } else {
             limpiarCampos();
             habilitarCampos(true);
-            // Si es nuevo, el combobox volverá a lanzar el evento y ajustará las puertas automáticamente
         }
     }
   
     @FXML
-    void aceptar(ActionEvent event) {
+    private void aceptar(ActionEvent event) {
         try {
             String patenteActual = txtFormPatente.getText().trim().toUpperCase();
             float nuevoKm = Float.parseFloat(txtFormKilometraje.getText().trim());
             
             if (patenteOriginal != null) {
-                // MODO EDICIÓN
                 v.setKilometros(nuevoKm);
                 v.setEstadoVehiculo(comboEstado.getValue()); 
                 if (administrador.modificar(patenteOriginal, v)) cerrar();
                 else mostrarAlerta("Error crítico al intentar actualizar el vehículo.");
             } else {
-                // MODO NUEVO
                 TiposDeVehiculo tipo = comboTipoVehiculo.getValue();
                 String marca = txtFormMarca.getText().trim();
                 String modelo = txtFormModelo.getText().trim();
                 
-                // Si es moto forzamos el 0, sino leemos la caja de texto
                 int puertas = (tipo == TiposDeVehiculo.MOTO) ? 0 : Integer.parseInt(txtFormPuertas.getText().trim());
 
                 Vehiculo nuevo;
@@ -172,14 +170,3 @@ public class ViewFormularioController implements Initializable {
         comboTipoVehiculo.getSelectionModel().clearSelection();
     }
 }
-
-
-
-
-
-
-
-
-
-
-

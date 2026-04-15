@@ -1,11 +1,11 @@
 ==========================================
-      REPORTE DE FLOTA - 2026-04-13
+      REPORTE DE FLOTA - 2026-04-15
 ==========================================
 Tipo de vehículo:         AUTO
 Marca y Modelo:           Toyota Corolla
 Patente:                  AE123FG
-Cantidad de Puertas:      4
-Estado Actual:            DISPONIBLE
+Cantidad de Puertas:      5
+Estado Actual:            ALQUILADO
 
 ------------------------------------------
 Tipo de vehículo:         AUTO
@@ -19,33 +19,35 @@ Tipo de vehículo:         CAMIONETA
 Marca y Modelo:           Toyota Hilux
 Patente:                  AF789JK
 Cantidad de Puertas:      4
-Estado Actual:            EN_MANTENIMIENTO
+Estado Actual:            ALQUILADO
 
 ------------------------------------------
 Tipo de vehículo:         CAMIONETA
 Marca y Modelo:           Ford Ranger
 Patente:                  AE012LM
-Cantidad de Puertas:      4
+Cantidad de Puertas:      5
 Estado Actual:            DISPONIBLE
-
-------------------------------------------
-Tipo de vehículo:         MOTO
-Marca y Modelo:           Honda CB300F
-Patente:                  A123BCD
-Estado Actual:            EN_MANTENIMIENTO
 
 ------------------------------------------
 Tipo de vehículo:         AUTO
 Marca y Modelo:           Toyota Etios
 Patente:                  ABC333
 Cantidad de Puertas:      5
-Estado Actual:            EN_MANTENIMIENTO
+Estado Actual:            DISPONIBLE
 
 ------------------------------------------
-Tipo de vehículo:         MOTO
-Marca y Modelo:           Kawasaki Tornado
-Patente:                  AA234BB
-Estado Actual:            ALQUILADO
+Tipo de vehículo:         AUTO
+Marca y Modelo:           Chevrolet Etios
+Patente:                  ABC 222 ZZ
+Cantidad de Puertas:      4
+Estado Actual:            DISPONIBLE
+
+------------------------------------------
+Tipo de vehículo:         CAMIONETA
+Marca y Modelo:           Renault Kangoo
+Patente:                  ELG145
+Cantidad de Puertas:      4
+Estado Actual:            DISPONIBLE
 
 ------------------------------------------
 Total de vehículos en el reporte: 7

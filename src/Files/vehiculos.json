@@ -1,0 +1,72 @@
+[
+  {
+    "marca": "Ford",
+    "tipo": "CAMIONETA",
+    "estadoVehiculo": "DISPONIBLE",
+    "kilometros": "55000.0",
+    "cantidadDePuertas": "4",
+    "modelo": "Ranger",
+    "patente": "AE012LM",
+    "fechaAlquiler": ""
+  },
+  {
+    "marca": "Toyota",
+    "tipo": "AUTO",
+    "estadoVehiculo": "DISPONIBLE",
+    "kilometros": "45000.0",
+    "cantidadDePuertas": "4",
+    "modelo": "Corolla",
+    "patente": "AE123FG",
+    "fechaAlquiler": ""
+  },
+  {
+    "marca": "Chevrolet",
+    "tipo": "AUTO",
+    "estadoVehiculo": "DISPONIBLE",
+    "kilometros": "35000.0",
+    "cantidadDePuertas": "5",
+    "modelo": "Etios",
+    "patente": "ABC 222 ZZ",
+    "fechaAlquiler": ""
+  },
+  {
+    "marca": "Volkswagen",
+    "tipo": "AUTO",
+    "estadoVehiculo": "DISPONIBLE",
+    "kilometros": "82000.0",
+    "cantidadDePuertas": "5",
+    "modelo": "Gol Trend",
+    "patente": "AD456HI",
+    "fechaAlquiler": ""
+  },
+  {
+    "marca": "Honda",
+    "tipo": "MOTO",
+    "estadoVehiculo": "DISPONIBLE",
+    "kilometros": "3500.0",
+    "cantidadDePuertas": "0",
+    "modelo": "CB300F",
+    "patente": "A123BCD",
+    "fechaAlquiler": ""
+  },
+  {
+    "marca": "Toyota",
+    "tipo": "CAMIONETA",
+    "estadoVehiculo": "EN_MANTENIMIENTO",
+    "kilometros": "12000.0",
+    "cantidadDePuertas": "4",
+    "modelo": "Hilux",
+    "patente": "AF789JK",
+    "fechaAlquiler": ""
+  },
+  {
+    "marca": "Toyota",
+    "tipo": "AUTO",
+    "estadoVehiculo": "EN_MANTENIMIENTO",
+    "kilometros": "1500.0",
+    "cantidadDePuertas": "5",
+    "modelo": "Etios",
+    "patente": "ABC333",
+    "fechaAlquiler": ""
+  }
+]

@@ -12,41 +12,36 @@ package Models;
  * @author sergio
  */
 
+
 import Enums.EstadoVehiculo;
 import Enums.TiposDeVehiculo;
-import Interfaces.ICambiarEstado;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 
-public class Camioneta extends Vehiculo implements ICambiarEstado {
+public class Camioneta extends Vehiculo {
     private final float precioPorDia = 80.0f;
 
-    // --- CONSTRUCTOR OPTIMIZADO ---
     public Camioneta(String marca, String modelo, String patente, float kilometros, 
                      int cantidadDePuertas, EstadoVehiculo estadoVehiculo, LocalDate fechaAlquiler) {
-        // Pasamos los parámetros reales al padre directamente
         super(TiposDeVehiculo.CAMIONETA, marca, modelo, patente, kilometros, cantidadDePuertas, estadoVehiculo, fechaAlquiler);
     }
 
     public static Camioneta fromMap(Map<String, String> map) {
         return new Camioneta(
-            map.get("marca"), 
-            map.get("modelo"), 
-            map.get("patente"), 
-            Float.parseFloat(map.get("kilometros")), 
-            Integer.parseInt(map.get("cantidadDePuertas")), 
+            map.get("marca"), map.get("modelo"), map.get("patente"), 
+            Float.parseFloat(map.get("kilometros")), Integer.parseInt(map.get("cantidadDePuertas")), 
             EstadoVehiculo.valueOf(map.get("estadoVehiculo")), 
             (map.get("fechaAlquiler") == null || map.get("fechaAlquiler").isEmpty()) ? null : LocalDate.parse(map.get("fechaAlquiler"))
         );
     }
-
+    
     public static Camioneta fromCSV(String linea) {
         try {
             String[] parts = linea.split(",");
             String textoEstado = parts[6].toUpperCase().trim();
             EstadoVehiculo estadoLimpio = (textoEstado.contains("ALQUILADO")) ? EstadoVehiculo.ALQUILADO : 
-                                         (textoEstado.contains("REPARAC") || textoEstado.contains("MANTEN")) ? EstadoVehiculo.EN_MANTENIMIENTO : 
+                                         ( textoEstado.contains("EN_MANTENIMIENTO")) ? EstadoVehiculo.EN_MANTENIMIENTO : 
                                          EstadoVehiculo.DISPONIBLE;
 
             return new Camioneta(parts[1].trim(), parts[2].trim(), parts[3].trim(), 
@@ -81,7 +76,7 @@ public class Camioneta extends Vehiculo implements ICambiarEstado {
         float precioTotalAlquiler = this.calcularCostoAlquiler(diasInt);
 
         StringBuilder sb = new StringBuilder();
-        sb.append("========== TICKET CAMIONETA ==========\n"); // Corregido el título del ticket
+        sb.append("========== TICKET CAMIONETA ==========\n"); 
         sb.append(String.format("%-25s %s%n", "Fecha de Inicio:", fechaInicio));
         sb.append(String.format("%-25s %s%n", "Fecha Devolución:", fechaFin)); 
         sb.append("---------------------------------\n");
@@ -92,16 +87,4 @@ public class Camioneta extends Vehiculo implements ICambiarEstado {
         sb.append("=================================\n");
         return sb.toString();
     }
-
-    @Override
-    public void realizarMantenimiento() { setEstadoVehiculo(EstadoVehiculo.EN_MANTENIMIENTO); }
-
-    @Override
-    public void alquilarVehiculo() { setEstadoVehiculo(EstadoVehiculo.ALQUILADO); }
-
-    @Override
-    public void disponerVehiculo() { setEstadoVehiculo(EstadoVehiculo.DISPONIBLE); }
 }
-
-
-
